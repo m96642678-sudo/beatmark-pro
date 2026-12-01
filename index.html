@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BEATMARK PRO — Micro-Beat & Edit Sync Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #070910;
+      --panel: #0e121e;
+      --panel2: #141a2b;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --beat: #facc15;
+      --danger: #fb7185;
+      --green: #34d399;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* TOP BAR */
+    header {
+      padding: 10px 16px;
+      background: rgba(10, 13, 24, 0.92);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+    }
+    .brand span {
+      background: linear-gradient(90deg, #38bdf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+    .btn.yellow {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+    }
+    .btn.green {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+    .btn.danger {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #fecdd3;
+    }
+    .btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .file-btn input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* MAIN LAYOUT */
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 12px;
+      padding: 12px;
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* WAVEFORM AREA */
+    .track-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .time-readout {
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+    }
+    .time-readout span {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .meta-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .meta-badges b { color: #fff; }
+
+    .wave-shell {
+      position: relative;
+      background: #06080f;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .wave-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      position: relative;
+      cursor: crosshair;
+    }
+    .wave-scroll::-webkit-scrollbar { height: 9px; }
+    .wave-scroll::-webkit-scrollbar-track { background: #090c16; }
+    .wave-scroll::-webkit-scrollbar-thumb { background: #26314d; border-radius: 999px; }
+
+    #wave-canvas {
+      display: block;
+      height: 245px;
+    }
+
+    .empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(6, 8, 15, 0.86);
+      text-align: center;
+      padding: 20px;
+      z-index: 5;
+    }
+    .empty-overlay.hidden { display: none; }
+    .empty-overlay p { color: var(--muted); font-size: 0.86rem; max-width: 420px; }
+
+    /* TRANSPORT BAR */
+    .transport {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .t-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 9px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+    .spd-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .spd-btn.active {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .zoom-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    /* AUTO DETECT CONTROLS */
+    .detect-box {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+    .field label b { color: #e2e8f0; }
+
+    select {
+      background: #090d19;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .shortcuts {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    kbd {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+      color: #e2e8f0;
+      font-size: 0.7rem;
+    }
+
+    /* RIGHT PANEL: MARKERS LIST & EXPORT */
+    .side-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .side-head h3 {
+      font-size: 0.88rem;
+      letter-spacing: 0.4px;
+      color: #e2e8f0;
+    }
+
+    .fps-switch {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+    .fps-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .fps-btn.active { background: #7c3aed; color: #fff; }
+
+    .marker-list {
+      flex: 1;
+      max-height: 410px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 3px;
+    }
+    .marker-list::-webkit-scrollbar { width: 6px; }
+    .marker-list::-webkit-scrollbar-thumb { background: #26314d; border-radius: 999px; }
+
+    .m-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 56px 58px 26px;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .m-row:hover { background: rgba(56, 189, 248, 0.12); }
+    .m-row.selected {
+      background: rgba(250, 204, 21, 0.14);
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+    .m-idx { color: var(--beat); font-weight: 800; }
+    .m-time { font-family: ui-monospace, monospace; font-weight: 700; color: #fff; }
+    .m-gap { color: var(--green); font-size: 0.7rem; font-family: ui-monospace, monospace; }
+    .m-frm { color: var(--muted); font-size: 0.7rem; font-family: ui-monospace, monospace; }
+    .m-del {
+      background: transparent;
+      border: none;
+      color: #fb7185;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 2px;
+    }
+    .m-del:hover { background: rgba(251, 113, 133, 0.2); }
+
+    .export-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .main { grid-template-columns: 1fr; }
+      .marker-list { max-height: 270px; }
+      #wave-canvas { height: 195px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      🎚️ <span>BEATMARK PRO</span>
+      <span class="pill">MICRO-BEAT STUDIO</span>
+    </div>
+    <div class="head-actions">
+      <label class="btn primary file-btn">
+        🎵 Upload Song / Video
+        <input type="file" id="in-file" accept="audio/*,video/mp4,video/webm" />
+      </label>
+      <button class="btn" id="btn-demo">⚡ Load Demo Beat</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- LEFT: WAVEFORM & CONTROLS -->
+    <section class="card">
+      <div class="track-meta">
+        <div class="time-readout" id="time-display">00:00.000 <span>/ 00:00.000</span></div>
+        <div class="meta-badges">
+          <span>Track: <b id="track-name">No audio loaded</b></span>
+          <span>•</span>
+          <span>Est. BPM: <b id="bpm-val">--</b></span>
+          <span>•</span>
+          <span>Beats: <b id="count-val" style="color:#facc15">0</b></span>
+        </div>
+      </div>
+
+      <div class="wave-shell">
+        <div class="empty-overlay" id="empty-overlay">
+          <div style="font-size:2rem">🎧</div>
+          <h3>Koi bhi Song ya Video Clip Upload Karo</h3>
+          <p>30x zoom waveform par har micro-beat, hi-hat aur drop accurately mark karo, slow-mo mein check karo aur CapCut ke liye Click-Track (.WAV) export karo.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+            <button class="btn primary" id="btn-demo-2">⚡ Try Built-in Demo Beat</button>
+          </div>
+        </div>
+
+        <div class="wave-scroll" id="wave-scroll">
+          <canvas id="wave-canvas" width="900" height="245"></canvas>
+        </div>
+      </div>
+
+      <!-- TRANSPORT CONTROLS -->
+      <div class="transport">
+        <div class="t-group">
+          <button class="btn primary" id="btn-play">▶ Play</button>
+          <button class="btn" id="btn-back" title="Back 1s">⏪ 1s</button>
+          <button class="btn yellow" id="btn-mark">📍 Mark Beat (M)</button>
+          <button class="btn active" id="btn-click-snd" title="Tick sound on markers">🔔 Beat Click: ON</button>
+        </div>
+
+        <div class="t-group">
+          <div class="speed-group" id="speed-group">
+            <button class="spd-btn" data-spd="0.25">0.25x</button>
+            <button class="spd-btn" data-spd="0.5">0.5x</button>
+            <button class="spd-btn" data-spd="0.75">0.75x</button>
+            <button class="spd-btn active" data-spd="1">1x</button>
+          </div>
+
+          <div class="zoom-wrap">
+            <span>Zoom</span>
+            <input type="range" id="sl-zoom" min="1" max="30" step="0.5" value="2" style="width:92px" />
+            <b id="val-zoom" style="color:#fff; min-width:28px">2x</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTO MICRO-BEAT DETECTOR -->
+      <div class="detect-box">
+        <div class="field">
+          <label>Frequency Focus</label>
+          <select id="sel-mode">
+            <option value="micro">Micro & All Beats (Hi-Hat + Snare + Kick)</option>
+            <option value="bass">Heavy Bass & 808 Drops Only</option>
+            <option value="high">Sharp Highs / Snare / Vocal Hits</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label><span>Sensitivity (Micro Detail)</span><b id="val-sens">68%</b></label>
+          <input type="range" id="sl-sens" min="15" max="95" value="68" />
+        </div>
+
+        <div class="field">
+          <label><span>Min Beat Gap</span><b id="val-gap">110 ms</b></label>
+          <input type="range" id="sl-gap" min="55" max="450" step="5" value="110" />
+        </div>
+
+        <div class="field">
+          <button class="btn primary" id="btn-detect" style="width:100%; padding:10px">✨ Auto-Mark Beats</button>
+        </div>
+      </div>
+
+      <div class="shortcuts">
+        <span><kbd>Space</kbd> Play/Pause</span>
+        <span><kbd>M</kbd> Mark at Playhead</span>
+        <span><kbd>Drag Flag</kbd> Fine-tune Beat</span>
+        <span><kbd>Right-Click / Del</kbd> Delete Marker</span>
+        <span><kbd>← / →</kbd> Jump ±0.5s</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: TIMESTAMP TABLE & EXPORT -->
+    <aside class="card">
+      <div class="side-head">
+        <h3>📍 Beat Markers</h3>
+        <div style="display:flex; gap:6px; align-items:center">
+          <div class="fps-switch">
+            <button class="fps-btn" data-fps="30">30fps</button>
+            <button class="fps-btn active" data-fps="60">60fps</button>
+          </div>
+          <button class="btn danger" id="btn-clear" style="padding:4px 8px; font-size:0.72rem">Clear</button>
+        </div>
+      </div>
+
+      <div class="marker-list" id="marker-list">
+        <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:30px 10px;">
+          Audio load karke <b>Auto-Mark Beats</b> dabao ya play karke <b>M</b> se manual mark karo.
+        </div>
+      </div>
+
+      <div class="export-stack">
+        <button class="btn green" id="btn-wav" style="width:100%; padding:10px">
+          🔊 Export CapCut Click-Track (.WAV)
+        </button>
+        <div class="export-row">
+          <button class="btn" id="btn-copy">📋 Copy List</button>
+          <button class="btn" id="btn-txt">💾 Export .TXT</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast">Done!</div>
+
+  <script>
+    const canvas = document.getElementById('wave-canvas');
+    const ctx = canvas.getContext('2d');
+    const scrollBox = document.getElementById('wave-scroll');
+
+    let audioCtx = null;
+    let audioBuffer = null;
+    let monoData = null;
+    let sourceNode = null;
+
+    let isPlaying = false;
+    let playOffset = 0;        // audio seconds where playback started
+    let playStartCtx = 0;      // audioCtx.currentTime when playback started
+    let playbackRate = 1.0;
+    let lastTickTime = -1;
+
+    let zoom = 2;
+    let fps = 60;
+    let clickSoundOn = true;
+    let markers = [];          // [{ id, t }] sorted by t
+    let nextMarkerId = 1;
+    let selectedId = null;
+    let draggingId = null;
+    let trackTitle = 'track';
+
+    // Toast helper
+    let toastT = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const ms = Math.floor((sec % 1) * 1000);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+    }
+
+    function currentTime() {
+      if (!audioBuffer) return 0;
+      if (!isPlaying) return Math.min(audioBuffer.duration, Math.max(0, playOffset));
+      const t = playOffset + (audioCtx.currentTime - playStartCtx) * playbackRate;
+      if (t >= audioBuffer.duration) {
+        stopAudio(0);
+        return 0;
+      }
+      return t;
+    }
+
+    // Crisp Metronome Click Sound for Beat Verification
+    function playClickPing() {
+      if (!clickSoundOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1650, now);
+      osc.frequency.exponentialRampToValueAtTime(600, now + 0.025);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    }
+
+    // =========================================
+    // 1. AUDIO LOADING & DEMO PHONK GENERATOR
+    // =========================================
+    function setBuffer(buf, name) {
+      stopAudio(0);
+      audioBuffer = buf;
+      trackTitle = name.replace(/\.[^/.]+$/, '');
+      document.getElementById('track-name').textContent = name;
+      document.getElementById('empty-overlay').classList.add('hidden');
+
+      // Mixdown to Mono Float32Array for super-fast waveform & onset DSP
+      const len = buf.length;
+      monoData = new Float32Array(len);
+      const ch0 = buf.getChannelData(0);
+      if (buf.numberOfChannels > 1) {
+        const ch1 = buf.getChannelData(1);
+        for (let i = 0; i < len; i++) monoData[i] = (ch0[i] + ch1[i]) * 0.5;
+      } else {
+        monoData.set(ch0);
+      }
+
+      markers = [];
+      selectedId = null;
+      resizeCanvas();
+      autoDetectBeats();
+    }
+
+    async function loadFile(file) {
+      ensureAudio();
+      toast('Audio decode ho raha hai...');
+      try {
+        const arr = await file.arrayBuffer();
+        const buf = await audioCtx.decodeAudioData(arr);
+        setBuffer(buf, file.name);
+        toast(`Loaded: ${file.name}`);
+      } catch (err) {
+        toast('Is file ka audio decode nahi ho paya — MP3 ya WAV try karo.');
+      }
+    }
+
+    async function loadDemoBeat() {
+      ensureAudio();
+      toast('Demo Phonk Beat generate ho raha hai...');
+      const sr = 44100;
+      const dur = 12;
+      const off = new OfflineAudioContext(1, sr * dur, sr);
+      const bpm = 136;
+      const beatSec = 60 / bpm;
+
+      // Kick + Snare + Micro Hi-hat rolls
+      for (let step = 0; step < Math.floor(dur / (beatSec / 4)); step++) {
+        const t = step * (beatSec / 4);
+        const inBar = step % 16;
+
+        // Heavy 808 Kick on 0, 6, 8, 14
+        if (inBar === 0 || inBar === 6 || inBar === 8 || inBar === 14) {
+          const osc = off.createOscillator();
+          const g = off.createGain();
+          osc.frequency.setValueAtTime(145, t);
+          osc.frequency.exponentialRampToValueAtTime(36, t + 0.18);
+          g.gain.setValueAtTime(0.95, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(g); g.connect(off.destination);
+          osc.start(t); osc.stop(t + 0.26);
+        }
+
+        // Sharp Snare on 4 & 12
+        if (inBar === 4 || inBar === 12) {
+          const noiseBuf = off.createBuffer(1, sr * 0.14, sr);
+          const nd = noiseBuf.getChannelData(0);
+          for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.035));
+          const src = off.createBufferSource();
+          src.buffer = noiseBuf;
+          const g = off.createGain();
+          g.gain.setValueAtTime(0.7, t);
+          src.connect(g); g.connect(off.destination);
+          src.start(t);
+        }
+
+        // Fast Micro Hi-hats on every 2nd step + rapid roll at end of bar
+        if (inBar % 2 === 0 || inBar >= 13) {
+          const hatBuf = off.createBuffer(1, sr * 0.04, sr);
+          const hd = hatBuf.getChannelData(0);
+          for (let i = 0; i < hd.length; i++) hd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.008));
+          const src = off.createBufferSource();
+          src.buffer = hatBuf;
+          const hp = off.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 6500;
+          const g = off.createGain();
+          g.gain.setValueAtTime(inBar >= 13 ? 0.42 : 0.28, t);
+          src.connect(hp); hp.connect(g); g.connect(off.destination);
+          src.start(t);
+        }
+      }
+
+      const rendered = await off.startRendering();
+      setBuffer(rendered, 'Demo_Phonk_136BPM.wav');
+      toast('Demo Beat Ready! Space dabao aur suno 🎧');
+    }
+
+    // =========================================
+    // 2. PLAYBACK ENGINE
+    // =========================================
+    function startAudio(fromSec) {
+      if (!audioBuffer) return;
+      ensureAudio();
+      if (sourceNode) {
+        try { sourceNode.stop(); } catch (e) {}
+        sourceNode.disconnect();
+      }
+      playOffset = Math.max(0, Math.min(audioBuffer.duration - 0.01, fromSec));
+      sourceNode = audioCtx.createBufferSource();
+      sourceNode.buffer = audioBuffer;
+      sourceNode.playbackRate.value = playbackRate;
+      sourceNode.connect(audioCtx.destination);
+      playStartCtx = audioCtx.currentTime;
+      sourceNode.start(0, playOffset);
+      isPlaying = true;
+      lastTickTime = playOffset;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+    }
+
+    function stopAudio(newOffset = null) {
+      if (isPlaying && newOffset === null) {
+        playOffset = currentTime();
+      } else if (newOffset !== null) {
+        playOffset = Math.max(0, Math.min(audioBuffer ? audioBuffer.duration : 0, newOffset));
+      }
+      if (sourceNode) {
+        try { sourceNode.stop(); } catch (e) {}
+        sourceNode.disconnect();
+        sourceNode = null;
+      }
+      isPlaying = false;
+      document.getElementById('btn-play').textContent = '▶ Play';
+    }
+
+    // =========================================
+    // 3. REAL DSP MICRO-BEAT & ONSET DETECTOR
+    // =========================================
+    function autoDetectBeats() {
+      if (!audioBuffer || !monoData) return;
+
+      const sr = audioBuffer.sampleRate;
+      const mode = document.getElementById('sel-mode').value;
+      const sens = Number(document.getElementById('sl-sens').value); // 15..95
+      const minGapSec = Number(document.getElementById('sl-gap').value) / 1000;
+
+      // 10ms analysis hop = 100 frames/sec precision
+      const hop = Math.max(128, Math.floor(sr * 0.01));
+      const numFrames = Math.floor(monoData.length / hop);
+      const energy = new Float32Array(numFrames);
+
+      // Simple 1-pole IIR Low-pass coefficient (~170Hz)
+      const alpha = 1 - Math.exp((-2 * Math.PI * 170) / sr);
+      let lp = 0;
+
+      for (let f = 0; f < numFrames; f++) {
+        let sum = 0;
+        const start = f * hop;
+        for (let i = 0; i < hop; i++) {
+          const s = monoData[start + i];
+          lp += alpha * (s - lp);
+          let val = s;
+          if (mode === 'bass') val = lp;
+          else if (mode === 'high') val = s - lp;
+          else val = s + (s - lp) * 0.65; // emphasize sharp micro transients
+          sum += val * val;
+        }
+        energy[f] = Math.sqrt(sum / hop);
+      }
+
+      // Positive Onset Flux (sudden jump in energy)
+      const flux = new Float32Array(numFrames);
+      let maxFlux = 0;
+      for (let f = 1; f < numFrames; f++) {
+        const diff = energy[f] - energy[f - 1];
+        flux[f] = diff > 0 ? diff : 0;
+        if (flux[f] > maxFlux) maxFlux = flux[f];
+      }
+
+      if (maxFlux < 1e-6) return;
+
+      // Adaptive Local Threshold (higher sensitivity = lower multiplier)
+      const mult = 3.2 - (sens / 100) * 2.15; // ~2.88 down to ~1.15
+      const noiseFloor = maxFlux * (0.04 + (100 - sens) * 0.0018);
+      const win = 16; // ±160ms local window
+
+      const detected = [];
+      let lastT = -999;
+
+      for (let f = 2; f < numFrames - 2; f++) {
+        // Must be a local peak
+        if (flux[f] < flux[f - 1] || flux[f] < flux[f + 1]) continue;
+        if (flux[f] < noiseFloor) continue;
+
+        let localSum = 0, cnt = 0;
+        const a = Math.max(0, f - win);
+        const b = Math.min(numFrames - 1, f + win);
+        for (let k = a; k <= b; k++) { localSum += flux[k]; cnt++; }
+        const localMean = localSum / cnt;
+
+        if (flux[f] > localMean * mult) {
+          const t = (f * hop) / sr;
+          if (t - lastT >= minGapSec) {
+            detected.push({ id: nextMarkerId++, t });
+            lastT = t;
+          }
+        }
+      }
+
+      markers = detected;
+      selectedId = markers.length ? markers[0].id : null;
+      estimateBPM();
+      renderMarkerList();
+      drawWave();
+      toast(`✨ ${markers.length} beats detect ho gaye!`);
+    }
+
+    function estimateBPM() {
+      if (markers.length < 4) {
+        document.getElementById('bpm-val').textContent = '--';
+        return;
+      }
+      const gaps = [];
+      for (let i = 1; i < markers.length; i++) {
+        const g = markers[i].t - markers[i - 1].t;
+        if (g > 0.12 && g < 1.5) gaps.push(g);
+      }
+      if (!gaps.length) {
+        document.getElementById('bpm-val').textContent = '--';
+        return;
+      }
+      gaps.sort((a, b) => a - b);
+      let median = gaps[Math.floor(gaps.length / 2)];
+      let bpm = 60 / median;
+      while (bpm < 72) bpm *= 2;
+      while (bpm > 175) bpm /= 2;
+      document.getElementById('bpm-val').textContent = Math.round(bpm);
+    }
+
+    // =========================================
+    // 4. MARKER OPERATIONS
+    // =========================================
+    function addMarkerAt(t) {
+      if (!audioBuffer) return;
+      t = Math.max(0, Math.min(audioBuffer.duration, t));
+      // Avoid exact duplicates within 25ms
+      if (markers.some(m => Math.abs(m.t - t) < 0.025)) return;
+      const m = { id: nextMarkerId++, t };
+      markers.push(m);
+      markers.sort((a, b) => a.t - b.t);
+      selectedId = m.id;
+      playClickPing();
+      estimateBPM();
+      renderMarkerList();
+      drawWave();
+    }
+
+    function deleteMarker(id) {
+      markers = markers.filter(m => m.id !== id);
+      if (selectedId === id) selectedId = null;
+      estimateBPM();
+      renderMarkerList();
+      drawWave();
+    }
+
+    function renderMarkerList() {
+      const box = document.getElementById('marker-list');
+      document.getElementById('count-val').textContent = markers.length;
+
+      if (markers.length === 0) {
+        box.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:30px 10px;">
+          Abhi koi marker nahi hai. <b>Auto-Mark Beats</b> dabao ya <b>M</b> key se add karo.</div>`;
+        return;
+      }
+
+      box.innerHTML = '';
+      markers.forEach((m, idx) => {
+        const nextGap = idx < markers.length - 1 ? (markers[idx + 1].t - m.t).toFixed(2) + 's' : 'END';
+        const frameNum = Math.round(m.t * fps);
+        const row = document.createElement('div');
+        row.className = 'm-row' + (m.id === selectedId ? ' selected' : '');
+        row.innerHTML = `
+          <span class="m-idx">#${idx + 1}</span>
+          <span class="m-time">${fmtTime(m.t)}</span>
+          <span class="m-gap" title="Gap to next beat">${nextGap}</span>
+          <span class="m-frm">F:${frameNum}</span>
+          <button class="m-del" title="Delete">✕</button>
+        `;
+        row.addEventListener('click', () => {
+          selectedId = m.id;
+          const wasPlaying = isPlaying;
+          stopAudio(m.t);
+          centerOnTime(m.t);
+          if (wasPlaying) startAudio(Math.max(0, m.t - 0.35));
+          renderMarkerList();
+          drawWave();
+        });
+        row.querySelector('.m-del').addEventListener('click', e => {
+          e.stopPropagation();
+          deleteMarker(m.id);
+        });
+        box.appendChild(row);
+      });
+    }
+
+    // =========================================
+    // 5. HIGH-RES ZOOMABLE WAVEFORM CANVAS
+    // =========================================
+    function resizeCanvas() {
+      const baseW = Math.max(scrollBox.clientWidth, 320);
+      canvas.width = Math.max(baseW, Math.round(baseW * zoom));
+      canvas.height = window.innerWidth <= 960 ? 195 : 245;
+      drawWave();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function timeToX(t) {
+      if (!audioBuffer || audioBuffer.duration === 0) return 0;
+      return (t / audioBuffer.duration) * canvas.width;
+    }
+
+    function xToTime(x) {
+      if (!audioBuffer || canvas.width === 0) return 0;
+      return Math.max(0, Math.min(audioBuffer.duration, (x / canvas.width) * audioBuffer.duration));
+    }
+
+    function centerOnTime(t) {
+      const x = timeToX(t);
+      scrollBox.scrollLeft = Math.max(0, x - scrollBox.clientWidth * 0.45);
+    }
+
+    function drawWave() {
+      const w = canvas.width, h = canvas.height;
+      const rulerH = 24;
+      const midY = rulerH + (h - rulerH) / 2;
+      const ampH = (h - rulerH) * 0.44;
+
+      ctx.fillStyle = '#06080f';
+      ctx.fillRect(0, 0, w, h);
+
+      // Ruler Background
+      ctx.fillStyle = '#0c1020';
+      ctx.fillRect(0, 0, w, rulerH);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.moveTo(0, rulerH); ctx.lineTo(w, rulerH);
+      ctx.moveTo(0, midY); ctx.lineTo(w, midY);
+      ctx.stroke();
+
+      if (!audioBuffer || !monoData) return;
+
+      const dur = audioBuffer.duration;
+      const pxPerSec = w / dur;
+
+      // Time Grid & Labels
+      let stepSec = 10;
+      if (pxPerSec > 260) stepSec = 0.25;
+      else if (pxPerSec > 130) stepSec = 0.5;
+      else if (pxPerSec > 55) stepSec = 1;
+      else if (pxPerSec > 22) stepSec = 2;
+      else if (pxPerSec > 10) stepSec = 5;
+
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+      for (let t = 0; t <= dur; t += stepSec) {
+        const x = Math.round(timeToX(t)) + 0.5;
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+        ctx.beginPath();
+        ctx.moveTo(x, rulerH); ctx.lineTo(x, h);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+        ctx.beginPath();
+        ctx.moveTo(x, rulerH - 6); ctx.lineTo(x, rulerH);
+        ctx.stroke();
+
+        const label = stepSec < 1 ? t.toFixed(2) + 's' : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+        ctx.fillText(label, x + 3, 14);
+      }
+
+      // Waveform Bars (Visible viewport culling for smooth 60 FPS even at 30x zoom!)
+      const viewStart = Math.max(0, Math.floor(scrollBox.scrollLeft) - 20);
+      const viewEnd = Math.min(w, Math.ceil(scrollBox.scrollLeft + scrollBox.clientWidth) + 20);
+      const samplesPerPx = monoData.length / w;
+      const playX = timeToX(currentTime());
+
+      const gradFuture = ctx.createLinearGradient(0, rulerH, 0, h);
+      gradFuture.addColorStop(0, '#38bdf8');
+      gradFuture.addColorStop(0.5, '#6366f1');
+      gradFuture.addColorStop(1, '#38bdf8');
+
+      const gradPlayed = ctx.createLinearGradient(0, rulerH, 0, h);
+      gradPlayed.addColorStop(0, '#c084fc');
+      gradPlayed.addColorStop(0.5, '#f43f5e');
+      gradPlayed.addColorStop(1, '#c084fc');
+
+      for (let x = viewStart; x < viewEnd; x++) {
+        const s0 = Math.floor(x * samplesPerPx);
+        const s1 = Math.min(monoData.length, Math.max(s0 + 1, Math.floor((x + 1) * samplesPerPx)));
+        const stride = Math.max(1, Math.floor((s1 - s0) / 48));
+        let minV = 0, maxV = 0;
+        for (let i = s0; i < s1; i += stride) {
+          const v = monoData[i];
+          if (v > maxV) maxV = v;
+          if (v < minV) minV = v;
+        }
+        const topY = midY - maxV * ampH;
+        const botY = midY - minV * ampH;
+        const barH = Math.max(1.5, botY - topY);
+
+        ctx.fillStyle = x <= playX ? gradPlayed : gradFuture;
+        ctx.fillRect(x, topY, 1, barH);
+      }
+
+      // Draw Beat Markers
+      markers.forEach((m, idx) => {
+        const x = timeToX(m.t);
+        if (x < viewStart - 30 || x > viewEnd + 30) return;
+
+        const isSel = m.id === selectedId;
+        ctx.strokeStyle = isSel ? '#ffffff' : 'rgba(250, 204, 21, 0.9)';
+        ctx.lineWidth = isSel ? 2 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x, rulerH);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+
+        // Top Flag Handle (Draggable)
+        ctx.fillStyle = isSel ? '#fb7185' : '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(x - 7, rulerH);
+        ctx.lineTo(x + 7, rulerH);
+        ctx.lineTo(x, rulerH + 11);
+        ctx.closePath();
+        ctx.fill();
+
+        if (pxPerSec > 35 || isSel) {
+          ctx.fillStyle = isSel ? '#ffffff' : '#fef08a';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.fillText(idx + 1, x + 4, rulerH + 19);
+        }
+      });
+
+      // Live Playhead Line
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(playX, 0);
+      ctx.lineTo(playX, h);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // Canvas Mouse / Touch Interactions (Seek + Drag Markers + Right-Click Delete)
+    function getCanvasX(e) {
+      const rect = canvas.getBoundingClientRect();
+      return e.clientX - rect.left;
+    }
+
+    function findMarkerNear(x, tolerance = 9) {
+      let best = null, bd = tolerance;
+      for (const m of markers) {
+        const d = Math.abs(timeToX(m.t) - x);
+        if (d < bd) { bd = d; best = m; }
+      }
+      return best;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      if (!audioBuffer) return;
+      if (e.button === 2) return; // handled by contextmenu
+      const x = getCanvasX(e);
+      const hit = findMarkerNear(x, 10);
+
+      if (hit) {
+        draggingId = hit.id;
+        selectedId = hit.id;
+        canvas.setPointerCapture(e.pointerId);
+        renderMarkerList();
+        drawWave();
+      } else {
+        const t = xToTime(x);
+        if (isPlaying) startAudio(t);
+        else { playOffset = t; drawWave(); }
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!audioBuffer) return;
+      const x = getCanvasX(e);
+      if (draggingId !== null) {
+        const m = markers.find(item => item.id === draggingId);
+        if (m) {
+          m.t = xToTime(x);
+          markers.sort((a, b) => a.t - b.t);
+          drawWave();
+        }
+      } else {
+        canvas.style.cursor = findMarkerNear(x, 9) ? 'ew-resize' : 'crosshair';
+      }
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      if (draggingId !== null) {
+        draggingId = null;
+        estimateBPM();
+        renderMarkerList();
+        drawWave();
+      }
+    });
+
+    canvas.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      if (!audioBuffer) return;
+      const hit = findMarkerNear(getCanvasX(e), 12);
+      if (hit) {
+        deleteMarker(hit.id);
+        toast('Marker deleted');
+      }
+    });
+
+    scrollBox.addEventListener('scroll', drawWave);
+
+    // =========================================
+    // 6. CAPCUT CLICK-TRACK (.WAV) & TEXT EXPORT
+    // =========================================
+    function exportClickWav() {
+      if (!audioBuffer || markers.length === 0) {
+        toast('Pehle audio load karke kuch beats mark karo!');
+        return;
+      }
+
+      const sr = 22050;
+      const totalSamples = Math.ceil(audioBuffer.duration * sr);
+      const pcm = new Int16Array(totalSamples);
+
+      // Synthesize razor-sharp 22ms spike at every marked beat
+      const clickLen = Math.floor(sr * 0.022);
+      for (const m of markers) {
+        const start = Math.floor(m.t * sr);
+        for (let i = 0; i < clickLen && start + i < totalSamples; i++) {
+          const env = Math.exp(-i / (sr * 0.0045));
+          const wave = Math.sin(2 * Math.PI * 1900 * (i / sr));
+          const sample = Math.round(wave * env * 31000);
+          pcm[start + i] = Math.max(-32767, Math.min(32767, pcm[start + i] + sample));
+        }
+      }
+
+      // Build 44-byte RIFF WAVE Header
+      const dataSize = pcm.length * 2;
+      const buf = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);          // PCM
+      view.setUint16(22, 1, true);          // Mono
+      view.setUint32(24, sr, true);         // Sample rate
+      view.setUint32(28, sr * 2, true);     // Byte rate
+      view.setUint16(32, 2, true);          // Block align
+      view.setUint16(34, 16, true);         // Bits per sample
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm.length; i++, offset += 2) {
+        view.setInt16(offset, pcm[i], true);
+      }
+
+      const blob = new Blob([buf], { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${trackTitle}_CAPCUT_BEAT_GUIDE.wav`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('🔊 Click-Track WAV ready! CapCut Track 2 par daal kar spikes par cuts lagao!');
+    }
+
+    function buildTextExport() {
+      const lines = [`# BEATMARK PRO — ${trackTitle} (${markers.length} beats | ${fps} FPS)`];
+      markers.forEach((m, i) => {
+        const gap = i < markers.length - 1 ? (markers[i + 1].t - m.t).toFixed(3) + 's' : 'END';
+        lines.push(`#${String(i + 1).padStart(2, '0')} | ${fmtTime(m.t)} | Frame ${Math.round(m.t * fps)} | Next: ${gap}`);
+      });
+      return lines.join('\n');
+    }
+
+    // =========================================
+    // 7. UI & KEYBOARD EVENTS
+    // =========================================
+    document.getElementById('in-file').addEventListener('change', e => {
+      if (e.target.files[0]) loadFile(e.target.files[0]);
+    });
+    document.getElementById('btn-demo').addEventListener('click', loadDemoBeat);
+    document.getElementById('btn-demo-2').addEventListener('click', loadDemoBeat);
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (!audioBuffer) return toast('Pehle song upload karo ya Demo Beat chalao!');
+      if (isPlaying) stopAudio(); else startAudio(playOffset);
+    });
+
+    document.getElementById('btn-back').addEventListener('click', () => {
+      if (!audioBuffer) return;
+      const t = Math.max(0, currentTime() - 1);
+      if (isPlaying) startAudio(t); else { playOffset = t; drawWave(); }
+    });
+
+    document.getElementById('btn-mark').addEventListener('click', () => {
+      addMarkerAt(currentTime());
+    });
+
+    document.getElementById('btn-click-snd').addEventListener('click', e => {
+      clickSoundOn = !clickSoundOn;
+      e.target.classList.toggle('active', clickSoundOn);
+      e.target.textContent = clickSoundOn ? '🔔 Beat Click: ON' : '🔕 Beat Click: OFF';
+    });
+
+    document.querySelectorAll('.spd-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.spd-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const wasPlaying = isPlaying;
+        const t = currentTime();
+        playbackRate = Number(btn.dataset.spd);
+        if (wasPlaying) startAudio(t);
+      });
+    });
+
+    document.getElementById('sl-zoom').addEventListener('input', e => {
+      zoom = Number(e.target.value);
+      document.getElementById('val-zoom').textContent = zoom + 'x';
+      const t = currentTime();
+      resizeCanvas();
+      centerOnTime(t);
+    });
+
+    document.getElementById('sl-sens').addEventListener('input', e => {
+      document.getElementById('val-sens').textContent = e.target.value + '%';
+    });
+    document.getElementById('sl-gap').addEventListener('input', e => {
+      document.getElementById('val-gap').textContent = e.target.value + ' ms';
+    });
+
+    document.getElementById('btn-detect').addEventListener('click', autoDetectBeats);
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      markers = [];
+      selectedId = null;
+      estimateBPM();
+      renderMarkerList();
+      drawWave();
+    });
+
+    document.querySelectorAll('.fps-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fps-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        fps = Number(btn.dataset.fps);
+        renderMarkerList();
+      });
+    });
+
+    document.getElementById('btn-wav').addEventListener('click', exportClickWav);
+
+    document.getElementById('btn-copy').addEventListener('click', async () => {
+      if (!markers.length) return toast('Koi marker nahi hai copy karne ke liye');
+      try {
+        await navigator.clipboard.writeText(buildTextExport());
+        toast('📋 Saare timestamps copy ho gaye!');
+      } catch (e) {
+        toast('Clipboard blocked — Export .TXT use karo');
+      }
+    });
+
+    document.getElementById('btn-txt').addEventListener('click', () => {
+      if (!markers.length) return toast('Koi marker nahi hai export karne ke liye');
+      const blob = new Blob([buildTextExport()], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${trackTitle}_beats.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!audioBuffer) return;
+        if (isPlaying) stopAudio(); else startAudio(playOffset);
+      } else if (e.code === 'KeyM') {
+        e.preventDefault();
+        addMarkerAt(currentTime());
+      } else if (e.code === 'Delete' || e.code === 'Backspace') {
+        if (selectedId !== null) {
+          e.preventDefault();
+          deleteMarker(selectedId);
+        }
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        if (!audioBuffer) return;
+        const t = Math.max(0, currentTime() - 0.5);
+        if (isPlaying) startAudio(t); else { playOffset = t; drawWave(); }
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        if (!audioBuffer) return;
+        const t = Math.min(audioBuffer.duration, currentTime() + 0.5);
+        if (isPlaying) startAudio(t); else { playOffset = t; drawWave(); }
+      }
+    });
+
+    // =========================================
+    // 8. LIVE PLAYHEAD + BEAT CLICK CHECK LOOP
+    // =========================================
+    function tick() {
+      if (audioBuffer) {
+        const t = currentTime();
+        document.getElementById('time-display').innerHTML =
+          `${fmtTime(t)} <span>/ ${fmtTime(audioBuffer.duration)}</span>`;
+
+        if (isPlaying) {
+          // Trigger click ping whenever playhead crosses a marker
+          if (clickSoundOn && lastTickTime >= 0 && t > lastTickTime) {
+            for (let i = 0; i < markers.length; i++) {
+              const mt = markers[i].t;
+              if (mt > lastTickTime && mt <= t) {
+                playClickPing();
+                break;
+              }
+            }
+          }
+          lastTickTime = t;
+
+          // Smooth auto-scroll when playhead goes near right edge
+          const px = timeToX(t);
+          if (px > scrollBox.scrollLeft + scrollBox.clientWidth * 0.85 || px < scrollBox.scrollLeft) {
+            scrollBox.scrollLeft = Math.max(0, px - scrollBox.clientWidth * 0.2);
+          }
+          drawWave();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>
